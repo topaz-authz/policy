@@ -1,0 +1,9 @@
+{
+    "$manifest": {
+        "org.opencontainers.image.vendor": "Topaz",
+        "org.opencontainers.image.authors": "topaz-authz",
+        "org.opencontainers.image.description": "A generic ReBAC policy using Topaz built-ins.",
+        "org.opencontainers.image.source": "https://github.com/topaz-authz/policy-rebac",
+        "org.openpolicyregistry.template.kind": "policy"
+    }
+}
