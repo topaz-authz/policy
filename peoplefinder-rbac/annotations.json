@@ -1,0 +1,9 @@
+{
+    "$manifest": {
+        "org.opencontainers.image.vendor": "Topaz",
+        "org.opencontainers.image.authors": "topaz-authz",
+        "org.opencontainers.image.description": "PeopleFinder RBAC policy template.",
+        "org.opencontainers.image.source": "https://github.com/topaz-authz/policy-peoplefinder-rbac",
+        "org.openpolicyregistry.template.kind": "policy"
+    }
+}

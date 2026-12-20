@@ -1,0 +1,7 @@
+{
+  "policy": {
+    "name": "policy-peoplefinder-rbac",
+    "src": "github.com/topaz-authz/policy/peoplefinder-rbac",
+    "dst": "ghcr.io/topaz-authz/policy-peoplefinder-rbac"
+  }
+}

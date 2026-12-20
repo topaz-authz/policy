@@ -9,16 +9,20 @@ subject_type := input.resource.subject_type if {
 }
 
 # When using IDENTITY_TYPE_MANUAL, the subject ID comes from the identity context.
-subject_id if "IDENTITY_TYPE_MANUAL" in input.identity.identity
+subject_id := input.identity.identity if {
+	input.identity.type == "IDENTITY_TYPE_MANUAL"
+}
 
+# Assign `subject_id` using `input.user.object_id`.
 subject_id := input.user.object_id
 
+# Backwards compatibility path, assigning `subject_id`, using `input.user.id.
 subject_id := input.user.id
 
-# default to a closed system (deny by default)
+# Default to a closed system (deny by default)
 default allowed := false
 
-# resource context is expected in the following form:
+# Resource context is expected in the following form:
 # {
 #   "relation": "relation or permission name",
 #   "object_type": "object type that carries the relation or permission",

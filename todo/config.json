@@ -1,0 +1,7 @@
+{
+  "policy": {
+    "name": "policy-todo",
+    "src": "github.com/topaz-authz/policy/policy-todo",
+    "dst": "ghcr.io/topaz-authz/policy-todo"
+  }
+}

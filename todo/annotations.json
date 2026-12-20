@@ -1,0 +1,10 @@
+{
+    "$manifest": {
+        "org.opencontainers.image.vendor": "Topaz",
+        "org.opencontainers.image.authors": "topaz-authz",
+        "org.opencontainers.image.description": "ToDo policy template.",
+        "org.opencontainers.image.source": "https://github.com/topaz-authz/policy-todo",
+        "org.opencontainers.image.licenses": "Apache-2.0",
+        "org.openpolicyregistry.template.kind": "policy"
+    }
+}

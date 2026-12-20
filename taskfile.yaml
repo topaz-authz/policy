@@ -1,0 +1,178 @@
+version: '3'
+
+vars:
+  MAJOR_MINOR_PATCH:
+    sh: svu current --json | jq -r '"\(.major).\(.minor).\(.patch)"'
+  MAJOR_MINOR:
+    sh: svu current --json | jq -r '"\(.major).\(.minor)"'
+  MINOR:
+    sh: svu current --json | jq -r '"\(.major)"'
+
+  EXT_DIR: "{{.USER_WORKING_DIR}}/.ext"
+  EXT_BIN_DIR: "{{.EXT_DIR}}/bin"
+  EXT_TMP_DIR: "{{.EXT_DIR}}/tmp"
+  
+  OPA_VER: "v1.23.3"
+  REGAL_VER: "v0.43.0"
+  POLICY_VER: "v0.4.7"
+  SVU_VER: "v3.4.4"
+
+  SILENT: true
+
+  POLICIES: [rebac, todo, peoplefinder-rbac]
+
+tasks:
+  default:
+    silent: true
+    cmds:
+    - task --list
+
+  build:all:
+    desc: fmt, lint, build and tag all policies
+    silent: true
+    cmds:
+    - for: { var: POLICIES, as: POLICY }
+      task: build:one
+      vars:
+        POLICY: '{{.POLICY}}'
+
+  build:one:
+    desc: internal composer task
+    silent: true
+    internal: true
+    requires:
+      vars:
+        - name: POLICY
+          enum:
+            ref: .POLICIES
+    cmds:
+    - task: fmt
+      vars:
+        POLICY: '{{.POLICY}}'
+    - task: lint
+      vars:
+        POLICY: '{{.POLICY}}'
+    - task: build
+      vars:
+        POLICY: '{{.POLICY}}'
+    - task: tag
+      vars:
+        POLICY: '{{.POLICY}}'
+
+  publish:all:
+    desc: push all policies
+    silent: true
+    cmds:
+    - for: { var: POLICIES, as: POLICY }
+      task: push
+      vars:
+        POLICY: '{{.POLICY}}'
+
+  fmt:
+    desc: format policy code
+    silent: true
+    requires:
+      vars:
+        - name: POLICY
+          enum:
+            ref: .POLICIES
+    cmds:
+    - opa fmt -w {{.POLICY}}/src
+
+  lint:
+    desc: lint policy code
+    silent: true
+    requires:
+      vars:
+        - name: POLICY
+          enum:
+            ref: .POLICIES
+    cmds:
+    - regal lint {{.POLICY}}/src
+
+  build:
+    desc: build policy image
+    silent: true
+    requires:
+      vars:
+        - name: POLICY
+          enum:
+            ref: .POLICIES
+    cmds:
+    - "{{.EXT_BIN_DIR}}/policy build {{.POLICY}}/src -t ghcr.io/topaz-authz/policy-{{.POLICY}}:latest"
+
+  tag:
+    desc: tag policy image instances
+    silent: true
+    requires:
+      vars:
+        - name: POLICY
+          enum:
+            ref: .POLICIES
+    cmds:
+    - echo "policy tag ghcr.io/topaz-authz/policy-{{.POLICY}}:{{.MAJOR_MINOR_PATCH}}"
+    - "{{.EXT_BIN_DIR}}/policy tag ghcr.io/topaz-authz/policy-{{.POLICY}}:latest ghcr.io/topaz-authz/policy-{{.POLICY}}:{{.MAJOR_MINOR_PATCH}}"
+    - echo "policy tag ghcr.io/topaz-authz/policy-{{.POLICY}}:{{.MAJOR_MINOR}}"
+    - "{{.EXT_BIN_DIR}}/policy tag ghcr.io/topaz-authz/policy-{{.POLICY}}:latest ghcr.io/topaz-authz/policy-{{.POLICY}}:{{.MAJOR_MINOR}}"
+    - echo "policy tag ghcr.io/topaz-authz/policy-{{.POLICY}}:{{.MINOR}}"
+    - "{{.EXT_BIN_DIR}}/policy tag ghcr.io/topaz-authz/policy-{{.POLICY}}:latest ghcr.io/topaz-authz/policy-{{.POLICY}}:{{.MINOR}}"
+
+  push:
+    desc: push policy image instances
+    silent: true
+    requires:
+      vars:
+        - name: POLICY
+          enum:
+            ref: .POLICIES
+    cmds:
+    - echo "policy push latest"
+    - "{{.EXT_BIN_DIR}}/policy push ghcr.io/topaz-authz/policy-{{.POLICY}}:latest"
+    - echo "policy push ghcr.io/topaz-authz/policy-{{.POLICY}}:{{.MAJOR_MINOR_PATCH}}"
+    - "{{.EXT_BIN_DIR}}/policy push ghcr.io/topaz-authz/policy-{{.POLICY}}:{{.MAJOR_MINOR_PATCH}}"
+    - echo "policy push ghcr.io/topaz-authz/policy-{{.POLICY}}:{{.MAJOR_MINOR}}"
+    - "{{.EXT_BIN_DIR}}/policy push ghcr.io/topaz-authz/policy-{{.POLICY}}:{{.MAJOR_MINOR}}"
+    - echo "policy push ghcr.io/topaz-authz/policy-{{.POLICY}}:{{.MINOR}}"
+    - "{{.EXT_BIN_DIR}}/policy push ghcr.io/topaz-authz/policy-{{.POLICY}}:{{.MINOR}}"
+
+  install:
+    desc: install dependencies
+    silent: true
+    aliases: [deps]
+    cmds:
+    - task: install-svu
+    - task: install-opa
+    - task: install-regal
+    - task: install-policy
+
+  install-opa:
+    desc: install OPA
+    silent: true
+    cmds:
+    - mkdir -p {{.EXT_BIN_DIR}}
+    - GOBIN={{.EXT_BIN_DIR}} go install github.com/open-policy-agent/opa@{{.OPA_VER}}
+    - "{{.EXT_BIN_DIR}}/opa version"
+
+  install-regal:
+    desc: install regal
+    silent: true
+    cmds:
+    - mkdir -p {{.EXT_BIN_DIR}}
+    - GOBIN={{.EXT_BIN_DIR}} go install github.com/open-policy-agent/regal@{{.REGAL_VER}}
+    - "{{.EXT_BIN_DIR}}/regal version"
+
+  install-policy:
+    desc: install policy
+    silent: true
+    cmds:
+    - mkdir -p {{.EXT_BIN_DIR}}
+    - GOBIN={{.EXT_BIN_DIR}} go install github.com/opcr-io/policy/cmd/policy@{{.POLICY_VER}}
+    - "{{.EXT_BIN_DIR}}/policy version"
+
+  install-svu:
+    desc: install svu
+    silent: true
+    cmds:
+    - mkdir -p {{.EXT_BIN_DIR}}
+    - GOBIN={{.EXT_BIN_DIR}} go install github.com/caarlos0/svu/v3@{{.SVU_VER}}
+    - "{{.EXT_BIN_DIR}}/svu --version"

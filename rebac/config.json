@@ -1,6 +1,7 @@
 {
   "policy": {
     "name": "policy-rebac",
-    "src": "github.com/topaz-authz/policy/rebac"
+    "src": "github.com/topaz-authz/policy/rebac",
+    "dst": "ghcr.io/topaz-authz/policy-rebac"
   }
 }
